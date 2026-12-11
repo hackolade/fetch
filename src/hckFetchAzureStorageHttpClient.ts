@@ -1,3 +1,5 @@
+import type { ReadableStream } from 'node:stream/web';
+
 import type { HttpHeaders, HttpOperationResponse, IHttpClient, WebResource } from '@azure/storage-blob';
 
 import { hckFetch } from './hckFetch.js';
@@ -21,7 +23,7 @@ export function hckFetchAzureStorageHttpClient(): IHttpClient {
             request,
             status: response.status,
             headers,
-            readableStreamBody: Readable.from(response.body!, { objectMode: false }),
+            readableStreamBody: Readable.fromWeb(response.body as ReadableStream),
           };
         }
 
