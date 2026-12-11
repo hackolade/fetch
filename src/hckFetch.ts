@@ -1,4 +1,4 @@
-type FetchParameters = Parameters<typeof globalThis.fetch>;
+export type FetchParameters = Parameters<typeof globalThis.fetch>;
 
 type FetchReturnType = ReturnType<typeof globalThis.fetch>;
 
