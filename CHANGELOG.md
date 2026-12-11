@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-11
+
+### Added
+
+- Added `hckFetchAzureStorageHttpClient()`, an HTTP client for the Azure Blob Storage and Data Lake SDKs that streams downloads, bypasses the HTTP cache and hides SAS signatures in network errors. `@azure/storage-blob` is an optional peer dependency, used for types only
+- Added `hckFetchNodeFetch()`, node-fetch over `hckFetch()` with a Node stream body, for SDKs such as gaxios and teeny-request
+- Both throw in the browser build
+
 ## [1.3.2] - 2026-08-26
 
 ### Fixed
