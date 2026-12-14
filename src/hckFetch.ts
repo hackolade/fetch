@@ -1,6 +1,6 @@
 export type FetchParameters = Parameters<typeof globalThis.fetch>;
 
-type FetchReturnType = ReturnType<typeof globalThis.fetch>;
+export type FetchReturnType = ReturnType<typeof globalThis.fetch>;
 
 /**
  * @see https://www.electronjs.org/docs/latest/api/process#processtype-readonly

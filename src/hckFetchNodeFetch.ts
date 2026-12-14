@@ -13,8 +13,9 @@ export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' |
 };
 
 /**
- * Some SDKs (gaxios, teeny-request) read the body as a Node stream, like node-fetch returns it, while hckFetch() returns
- * a web stream. The body can only be read once, so text(), json(), arrayBuffer() and blob() read that same Node stream.
+ * A node-fetch–compatible hckFetch(), for HTTP clients built on node-fetch, such as gaxios and teeny-request (used by the
+ * Google Cloud Storage SDK). They read the body as a Node stream, while hckFetch() returns a web stream. The body can only
+ * be read once, so text(), json(), arrayBuffer() and blob() read that same Node stream.
  */
 export async function hckFetchNodeFetch(...params: FetchParameters): Promise<HckFetchNodeFetchResponse> {
   if (BROWSER_BUILD) {

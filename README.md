@@ -21,7 +21,7 @@ This library also provides extensions to modular SDK's that allow setting a cust
 
 - it provides a custom `HttpHandler` for the aws-sdk (see example [here](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/node-registering-certs.html))
 - it provides a custom `IHttpClient` for the Azure Blob Storage and Data Lake SDKs with `hckFetchAzureStorageHttpClient()`, to pass as their `httpClient` option (not available in the browser)
-- it provides `hckFetchNodeFetch()`, a node-fetch whose response body is a Node stream, for SDKs that read it that way such as gaxios and teeny-request (not available in the browser)
+- it provides `hckFetchNodeFetch()`, a node-fetch–compatible `hckFetch()` whose response body is a Node stream, for HTTP clients built on node-fetch such as gaxios and teeny-request, used by the Google Cloud Storage SDK (not available in the browser)
 
 This library aims at being a drop-in replacement for node-fetch, for code that reads the body with `text()`, `json()` and the like; code that reads it as a Node stream needs `hckFetchNodeFetch()`. node-fetch can be replaced by @hackolade/fetch using [NPM overrides](https://docs.npmjs.com/cli/v9/configuring-npm/package-json#overrides).
 

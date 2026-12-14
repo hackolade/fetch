@@ -26,7 +26,8 @@ export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' |
 };
 
 /**
- * node-fetch over hckFetch(), for SDKs that read the body as a Node stream. Not available in the browser.
+ * A node-fetch–compatible hckFetch(), for HTTP clients built on node-fetch that read the body as a Node stream, such as
+ * gaxios and teeny-request (used by the Google Cloud Storage SDK). Not available in the browser.
  */
 export function hckFetchNodeFetch(...params: FetchParameters): Promise<HckFetchNodeFetchResponse>;
 
