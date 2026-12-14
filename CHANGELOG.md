@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added `hckFetchAzureStorageHttpClient()`, an HTTP client for the Azure Blob Storage and Data Lake SDKs that streams downloads, bypasses the HTTP cache and hides SAS signatures in network errors. `@azure/storage-blob` is an optional peer dependency, used for types only
-- Added `hckFetchNodeFetch()`, a node-fetch–compatible `hckFetch()` with a Node stream body, for HTTP clients built on node-fetch such as gaxios and teeny-request, used by the Google Cloud Storage SDK
+- Added `nodeFetchOverHckFetch()`, a node-fetch–compatible `hckFetch()` with a Node stream body, for HTTP clients built on node-fetch such as gaxios and teeny-request, used by the Google Cloud Storage SDK
 - Both throw in the browser build
 
 ## [1.3.2] - 2026-08-26

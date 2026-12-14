@@ -17,9 +17,9 @@ export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' |
  * Google Cloud Storage SDK). They read the body as a Node stream, while hckFetch() returns a web stream. The body can only
  * be read once, so text(), json(), arrayBuffer() and blob() read that same Node stream.
  */
-export async function hckFetchNodeFetch(...params: FetchParameters): Promise<HckFetchNodeFetchResponse> {
+export async function nodeFetchOverHckFetch(...params: FetchParameters): Promise<HckFetchNodeFetchResponse> {
   if (BROWSER_BUILD) {
-    throw new Error('hckFetchNodeFetch() is not available in the browser');
+    throw new Error('nodeFetchOverHckFetch() is not available in the browser');
   } else {
     const [{ Readable }, consumers] = await Promise.all([import('node:stream'), import('node:stream/consumers')]);
     const response = await hckFetch(...params);

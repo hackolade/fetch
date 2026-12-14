@@ -4,9 +4,9 @@ const { PassThrough } = require('node:stream');
 const { text } = require('node:stream/consumers');
 const { after, before, describe, it } = require('node:test');
 
-const { hckFetchNodeFetch } = require('../dist/cjs/index.js');
+const { nodeFetchOverHckFetch } = require('../dist/cjs/index.js');
 
-describe('hckFetchNodeFetch', () => {
+describe('nodeFetchOverHckFetch', () => {
   let server;
   let baseUrl;
 
@@ -29,7 +29,7 @@ describe('hckFetchNodeFetch', () => {
   });
 
   it('returns the status, URL and headers of the response', async () => {
-    const { status, statusText, url, headers } = await hckFetchNodeFetch(`${baseUrl}/model`);
+    const { status, statusText, url, headers } = await nodeFetchOverHckFetch(`${baseUrl}/model`);
 
     assert.deepEqual(
       { status, statusText, url, contentType: headers.get('content-type') },
@@ -38,43 +38,43 @@ describe('hckFetchNodeFetch', () => {
   });
 
   it('returns the body as a Node stream', async () => {
-    const response = await hckFetchNodeFetch(`${baseUrl}/model`);
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/model`);
 
     assert.equal(await text(response.body.pipe(new PassThrough())), '{"model":"a"}');
   });
 
   it('reads the body as text', async () => {
-    const response = await hckFetchNodeFetch(`${baseUrl}/model`);
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/model`);
 
     assert.equal(await response.text(), '{"model":"a"}');
   });
 
   it('reads the body as JSON', async () => {
-    const response = await hckFetchNodeFetch(`${baseUrl}/model`);
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/model`);
 
     assert.deepEqual(await response.json(), { model: 'a' });
   });
 
   it('reads the body as an ArrayBuffer', async () => {
-    const response = await hckFetchNodeFetch(`${baseUrl}/model`);
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/model`);
 
     assert.equal(Buffer.from(await response.arrayBuffer()).toString(), '{"model":"a"}');
   });
 
   it('reads the body as a Blob', async () => {
-    const response = await hckFetchNodeFetch(`${baseUrl}/model`);
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/model`);
 
     assert.equal(await (await response.blob()).text(), '{"model":"a"}');
   });
 
   it('sends the request options', async () => {
-    const response = await hckFetchNodeFetch(`${baseUrl}/empty`, { method: 'DELETE' });
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/empty`, { method: 'DELETE' });
 
     assert.equal(response.headers.get('x-method'), 'DELETE');
   });
 
   it('returns an empty body stream when the response has none', async () => {
-    const response = await hckFetchNodeFetch(`${baseUrl}/empty`);
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/empty`);
 
     assert.equal(await text(response.body), '');
   });

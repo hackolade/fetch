@@ -6,10 +6,10 @@ export * from './hckFetchAwsSdkHttpHandler.js';
 
 export * from './hckFetchAzureStorageHttpClient.js';
 
-export * from './hckFetchNodeFetch.js';
+export * from './nodeFetchOverHckFetch.js';
 
 /**
  * The default export aims at making this library a drop-in replacement for node-fetch, for code that reads the body with
- * text(), json() and the like. Code that reads it as a Node stream, such as gaxios and teeny-request, needs hckFetchNodeFetch().
+ * text(), json() and the like. Code that reads it as a Node stream, such as gaxios and teeny-request, needs nodeFetchOverHckFetch().
  */
 export default hckFetch;
