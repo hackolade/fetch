@@ -3,6 +3,7 @@ const { createServer } = require('node:http');
 const { PassThrough } = require('node:stream');
 const { text } = require('node:stream/consumers');
 const { after, before, describe, it } = require('node:test');
+const { gzipSync } = require('node:zlib');
 
 const { nodeFetchOverHckFetch } = require('../dist/cjs/index.js');
 
@@ -17,6 +18,21 @@ describe('nodeFetchOverHckFetch', () => {
         response.end();
         return;
       }
+      if (request.url === '/gzip') {
+        const content = gzipSync('{"model":"a"}');
+        response.writeHead(200, { 'content-encoding': 'gzip', 'content-length': content.length });
+        response.end(content);
+        return;
+      }
+      if (request.url === '/silent') {
+        return;
+      }
+      if (request.url === '/slow-body') {
+        response.writeHead(200);
+        response.write('{"model":');
+        setTimeout(() => response.end('"a"}'), 300);
+        return;
+      }
       response.writeHead(200, { 'content-type': 'application/json' });
       response.end('{"model":"a"}');
     });
@@ -25,7 +41,18 @@ describe('nodeFetchOverHckFetch', () => {
   });
 
   after(async () => {
+    server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
+  });
+
+  it('is the default export of @hackolade/fetch/node-fetch', async () => {
+    const { default: requiredNodeFetch } = require('@hackolade/fetch/node-fetch');
+    const { default: importedNodeFetch } = await import('@hackolade/fetch/node-fetch');
+
+    for (const nodeFetch of [requiredNodeFetch, importedNodeFetch]) {
+      const response = await nodeFetch(`${baseUrl}/model`);
+      assert.strictEqual(await text(response.body), '{"model":"a"}');
+    }
   });
 
   it('returns the status, URL and headers of the response', async () => {
@@ -77,5 +104,45 @@ describe('nodeFetchOverHckFetch', () => {
     const response = await nodeFetchOverHckFetch(`${baseUrl}/empty`);
 
     assert.equal(await text(response.body), '');
+  });
+
+  it('does not announce a compressed body, since it is already decoded', async () => {
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/gzip`);
+
+    assert.equal(response.headers.has('content-encoding'), false);
+    assert.equal(response.headers.has('content-length'), false);
+    assert.equal(await text(response.body), '{"model":"a"}');
+  });
+
+  it('fails when the response does not arrive within the timeout', async () => {
+    await assert.rejects(nodeFetchOverHckFetch(`${baseUrl}/silent`, { timeout: 100 }), {
+      message: `network timeout at: ${baseUrl}/silent`,
+    });
+  });
+
+  it('fails when the body is not read within the timeout', async () => {
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/slow-body`, { timeout: 100 });
+
+    await assert.rejects(response.json(), { message: `network timeout at: ${baseUrl}/slow-body` });
+  });
+
+  it('lets a streamed body take longer than the timeout', async () => {
+    const response = await nodeFetchOverHckFetch(`${baseUrl}/slow-body`, { timeout: 100 });
+
+    assert.equal(await text(response.body), '{"model":"a"}');
+  });
+
+  it('still follows the signal of the caller', async () => {
+    const signal = AbortSignal.abort(new Error('stopped by the caller'));
+
+    await assert.rejects(nodeFetchOverHckFetch(`${baseUrl}/silent`, { signal, timeout: 100 }), {
+      message: 'stopped by the caller',
+    });
+  });
+
+  it('follows the signal of a Request given as input', async () => {
+    const request = new Request(`${baseUrl}/silent`, { signal: AbortSignal.abort(new Error('stopped by the caller')) });
+
+    await assert.rejects(nodeFetchOverHckFetch(request), { message: 'stopped by the caller' });
   });
 });

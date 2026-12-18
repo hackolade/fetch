@@ -17,6 +17,8 @@ export function hckFetchAwsSdkHttpHandler(options?: FetchHttpHandlerOptions): Fe
  */
 export function hckFetchAzureStorageHttpClient(): IHttpClient;
 
+export type NodeFetchOverHckFetchParameters = [input: FetchParameters[0], init?: RequestInit & { timeout?: number }];
+
 export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' | 'url' | 'headers'> & {
   body: Readable;
   text(): Promise<string>;
@@ -28,7 +30,9 @@ export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' |
 /**
  * A node-fetch–compatible hckFetch(), for HTTP clients built on node-fetch that read the body as a Node stream, such as
  * gaxios and teeny-request (used by the Google Cloud Storage SDK). Not available in the browser.
+ *
+ * As in node-fetch, `timeout` (in milliseconds) does not limit a body read as a stream.
  */
-export function nodeFetchOverHckFetch(...params: FetchParameters): Promise<HckFetchNodeFetchResponse>;
+export function nodeFetchOverHckFetch(...params: NodeFetchOverHckFetchParameters): Promise<HckFetchNodeFetchResponse>;
 
 export default hckFetch;

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-18
+
+### Added
+
+- Added the `@hackolade/fetch/node-fetch` entry point, whose default export is `nodeFetchOverHckFetch()`, to replace `node-fetch` with a bundler alias
+
+### Fixed
+
+- `nodeFetchOverHckFetch()` no longer returns the `content-encoding` and `content-length` headers of an encoded response, since its body is already decoded; the Google Cloud Storage SDK failed to load files stored gzip-encoded
+- `nodeFetchOverHckFetch()` applies the `timeout` option of `node-fetch`; without it, the Google sign-in lookup used when there is no key file waited forever for a server that did not answer
+
 ## [1.4.0] - 2026-12-11
 
 ### Added

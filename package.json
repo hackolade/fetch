@@ -1,6 +1,6 @@
 {
   "name": "@hackolade/fetch",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A HTTP client that works in the browser and in Electron",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
@@ -9,6 +9,11 @@
       "types": "./src/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js"
+    },
+    "./node-fetch": {
+      "types": "./src/nodeFetch.d.ts",
+      "import": "./dist/esm/nodeFetch.js",
+      "require": "./dist/cjs/nodeFetch.js"
     }
   },
   "types": "./src/index.d.ts",
@@ -35,7 +40,7 @@
   "scripts": {
     "prebuild": "rimraf ./dist",
     "build:esm:package": "echo '{ \"type\": \"module\" }' > ./dist/esm/package.json",
-    "esbuild": "npx esbuild ./src/index.ts --bundle --tree-shaking=true --minify --external:electron",
+    "esbuild": "npx esbuild ./src/index.ts ./src/nodeFetch.ts --bundle --tree-shaking=true --minify --external:electron",
     "build:esm": "npm run esbuild -- --outdir=./dist/esm --format=esm --platform=node --define:BROWSER_BUILD=false",
     "build:cjs": "npm run esbuild -- --outdir=./dist/cjs --format=cjs --platform=node --define:BROWSER_BUILD=false",
     "build:browser": "npm run esbuild -- --outdir=./dist/browser --format=esm --platform=browser --define:BROWSER_BUILD=true",
