@@ -17,7 +17,7 @@ export function hckFetchAwsSdkHttpHandler(options?: FetchHttpHandlerOptions): Fe
  */
 export function hckFetchAzureStorageHttpClient(): IHttpClient;
 
-export type HckFetchNodeFetchParameters = [input: FetchParameters[0], init?: RequestInit & { timeout?: number }];
+export type NodeFetchOverHckFetchParameters = [input: FetchParameters[0], init?: RequestInit & { timeout?: number }];
 
 export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' | 'url' | 'headers'> & {
   body: Readable;
@@ -33,6 +33,6 @@ export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' |
  *
  * As in node-fetch, `timeout` (in milliseconds) does not limit a body read as a stream.
  */
-export function nodeFetchOverHckFetch(...params: HckFetchNodeFetchParameters): Promise<HckFetchNodeFetchResponse>;
+export function nodeFetchOverHckFetch(...params: NodeFetchOverHckFetchParameters): Promise<HckFetchNodeFetchResponse>;
 
 export default hckFetch;

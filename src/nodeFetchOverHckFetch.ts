@@ -4,7 +4,7 @@ import type { ReadableStream } from 'node:stream/web';
 
 import { type FetchParameters, hckFetch } from './hckFetch.js';
 
-export type HckFetchNodeFetchParameters = [input: FetchParameters[0], init?: RequestInit & { timeout?: number }];
+export type NodeFetchOverHckFetchParameters = [input: FetchParameters[0], init?: RequestInit & { timeout?: number }];
 
 export type HckFetchNodeFetchResponse = Pick<Response, 'status' | 'statusText' | 'url' | 'headers'> & {
   body: Readable;
@@ -36,7 +36,7 @@ function getDecodedBodyHeaders(headers: Headers): Headers {
  * like, but not a body read as a stream: a large download may take longer.
  */
 export async function nodeFetchOverHckFetch(
-  ...[input, { timeout, ...init } = {}]: HckFetchNodeFetchParameters
+  ...[input, { timeout, ...init } = {}]: NodeFetchOverHckFetchParameters
 ): Promise<HckFetchNodeFetchResponse> {
   if (BROWSER_BUILD) {
     throw new Error('nodeFetchOverHckFetch() is not available in the browser');
@@ -44,7 +44,8 @@ export async function nodeFetchOverHckFetch(
     const [{ Readable }, consumers] = await Promise.all([import('node:stream'), import('node:stream/consumers')]);
     const url = input instanceof Request ? input.url : String(input);
     const timeoutController = new AbortController();
-    const signal = init.signal ? AbortSignal.any([init.signal, timeoutController.signal]) : timeoutController.signal;
+    const callerSignal = init.signal ?? (input instanceof Request ? input.signal : undefined);
+    const signal = callerSignal ? AbortSignal.any([callerSignal, timeoutController.signal]) : timeoutController.signal;
 
     const withTimeout = async <T>(operation: Promise<T>): Promise<T> => {
       if (!timeout) {

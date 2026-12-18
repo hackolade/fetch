@@ -129,4 +129,10 @@ describe('nodeFetchOverHckFetch', () => {
       message: 'stopped by the caller',
     });
   });
+
+  it('follows the signal of a Request given as input', async () => {
+    const request = new Request(`${baseUrl}/silent`, { signal: AbortSignal.abort(new Error('stopped by the caller')) });
+
+    await assert.rejects(nodeFetchOverHckFetch(request), { message: 'stopped by the caller' });
+  });
 });
