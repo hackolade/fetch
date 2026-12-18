@@ -23,7 +23,18 @@ This library also provides extensions to modular SDK's that allow setting a cust
 - it provides a custom `IHttpClient` for the Azure Blob Storage and Data Lake SDKs with `hckFetchAzureStorageHttpClient()`, to pass as their `httpClient` option (not available in the browser)
 - it provides `nodeFetchOverHckFetch()`, a node-fetch–compatible `hckFetch()` whose response body is a Node stream, for HTTP clients built on node-fetch such as gaxios and teeny-request, used by the Google Cloud Storage SDK (not available in the browser)
 
-This library aims at being a drop-in replacement for node-fetch, for code that reads the body with `text()`, `json()` and the like; code that reads it as a Node stream needs `nodeFetchOverHckFetch()`. node-fetch can be replaced by @hackolade/fetch using [NPM overrides](https://docs.npmjs.com/cli/v9/configuring-npm/package-json#overrides).
+This library aims at being a drop-in replacement for node-fetch, for code that reads the body with `text()`, `json()` and the like; code that reads it as a Node stream needs `@hackolade/fetch/node-fetch`, whose default export is `nodeFetchOverHckFetch()`. node-fetch can be replaced by @hackolade/fetch using [NPM overrides](https://docs.npmjs.com/cli/v9/configuring-npm/package-json#overrides), or with an alias of your bundler:
+
+```js
+// vite.config.js
+resolve: {
+  alias: {
+    'node-fetch': '@hackolade/fetch/node-fetch',
+  },
+},
+```
+
+With NPM overrides:
 
 ```json
 "overrides": {

@@ -45,6 +45,16 @@ describe('nodeFetchOverHckFetch', () => {
     await new Promise(resolve => server.close(resolve));
   });
 
+  it('is the default export of @hackolade/fetch/node-fetch', async () => {
+    const { default: requiredNodeFetch } = require('@hackolade/fetch/node-fetch');
+    const { default: importedNodeFetch } = await import('@hackolade/fetch/node-fetch');
+
+    for (const nodeFetch of [requiredNodeFetch, importedNodeFetch]) {
+      const response = await nodeFetch(`${baseUrl}/model`);
+      assert.strictEqual(await text(response.body), '{"model":"a"}');
+    }
+  });
+
   it('returns the status, URL and headers of the response', async () => {
     const { status, statusText, url, headers } = await nodeFetchOverHckFetch(`${baseUrl}/model`);
 
