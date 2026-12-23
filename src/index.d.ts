@@ -1,6 +1,7 @@
 import type { Blob } from 'node:buffer';
 import type { Readable } from 'node:stream';
 
+import type { HttpClient } from '@azure/core-rest-pipeline';
 import type { IHttpClient } from '@azure/storage-blob';
 import { FetchHttpHandler, FetchHttpHandlerOptions } from '@smithy/fetch-http-handler';
 
@@ -11,6 +12,11 @@ export type FetchReturnType = ReturnType<typeof globalThis.fetch>;
 export function hckFetch(...params: FetchParameters): FetchReturnType;
 
 export function hckFetchAwsSdkHttpHandler(options?: FetchHttpHandlerOptions): FetchHttpHandler;
+
+/**
+ * For the Azure SDKs built on @azure/core-rest-pipeline, such as Cosmos DB 4 and Entra ID sign-in (@azure/identity).
+ */
+export function hckFetchAzureCoreHttpClient(): HttpClient;
 
 /**
  * Not available in the browser.

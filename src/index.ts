@@ -4,6 +4,8 @@ export * from './hckFetch.js';
 
 export * from './hckFetchAwsSdkHttpHandler.js';
 
+export * from './hckFetchAzureCoreHttpClient.js';
+
 export * from './hckFetchAzureStorageHttpClient.js';
 
 export * from './nodeFetchOverHckFetch.js';
