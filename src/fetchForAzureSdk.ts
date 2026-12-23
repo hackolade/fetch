@@ -1,8 +1,16 @@
 import { hckFetch } from './hckFetch.js';
 
 export function fetchForAzureSdk({ url, ...init }: { url: string } & RequestInit): Promise<Response> {
-  // Chromium's HTTP cache would otherwise answer a listing from an earlier one
-  return nameRequestInNetworkError({ url, operation: hckFetch(url, { ...init, cache: 'no-store' }) });
+  return nameRequestInNetworkError({
+    url,
+    operation: hckFetch(url, {
+      ...init,
+      // Chromium's HTTP cache would otherwise answer a listing from an earlier one
+      cache: 'no-store',
+      // Electron would otherwise keep the cookies of a response and send them with the next requests, unlike the SDKs
+      credentials: 'omit',
+    }),
+  });
 }
 
 // The connection can also fail after the response has started, while its body is read

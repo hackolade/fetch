@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.6.0] - 2026-12-22
+## [1.6.0] - Unreleased
 
 ### Added
 
@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `hckFetchAzureStorageHttpClient()` also names the request in the error when the connection is lost while a text response, such as a listing, is read
+- `hckFetchAzureStorageHttpClient()` no longer keeps the cookies of a response to send them with the next requests
 
 ## [1.5.0] - 2026-12-18
 

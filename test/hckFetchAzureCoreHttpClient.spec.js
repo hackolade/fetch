@@ -108,6 +108,14 @@ describe('hckFetchAzureCoreHttpClient', () => {
     assert.equal(getFetchCalls('dbs/sales')[0].arguments[1].cache, 'no-store');
   });
 
+  it('sends no cookies', async () => {
+    handler = (_request, response) => sendJson(response, { body: { id: 'sales' } });
+
+    await createClient().database('sales').read();
+
+    assert.equal(getFetchCalls('dbs/sales')[0].arguments[1].credentials, 'omit');
+  });
+
   it('rejects with the status and message of a failed request', async () => {
     handler = (_request, response) =>
       sendJson(response, { status: 401, body: { code: 'Unauthorized', message: 'The key is not valid' } });

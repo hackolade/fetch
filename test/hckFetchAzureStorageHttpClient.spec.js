@@ -87,6 +87,14 @@ describe('hckFetchAzureStorageHttpClient', () => {
     assert.equal(fetchMock.mock.calls[0].arguments[1].cache, 'no-store');
   });
 
+  it('sends no cookies', async () => {
+    handler = (_request, response) => sendBlob(response);
+
+    await getBlobClient().download();
+
+    assert.equal(fetchMock.mock.calls[0].arguments[1].credentials, 'omit');
+  });
+
   it('reads a listing from the text body', async () => {
     handler = (_request, response) => {
       response.writeHead(200, { 'content-type': 'application/xml' });
