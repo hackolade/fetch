@@ -132,6 +132,19 @@ describe('hckFetchAzureStorageHttpClient', () => {
     });
   });
 
+  it('names the request when the connection is lost while a listing is read', async () => {
+    const body = new ReadableStream({
+      start: controller => controller.error(new Error('net::ERR_INCOMPLETE_CHUNKED_ENCODING')),
+    });
+    fetchMock.mock.mockImplementationOnce(() => Promise.resolve(new Response(body)));
+
+    await assert.rejects(blobService.getContainerClient('models').listBlobsByHierarchy('/').byPage().next(), {
+      name: 'RestError',
+      message: /^request to http:.*\/account\/models\?.* failed, reason: net::ERR_INCOMPLETE_CHUNKED_ENCODING$/,
+      code: 'ERR_INCOMPLETE_CHUNKED_ENCODING',
+    });
+  });
+
   it('fails at once on a network error, without the SDK retries', async () => {
     failWithNetworkError('net::ERR_NAME_NOT_RESOLVED');
     handler = (_request, response) => sendBlob(response);

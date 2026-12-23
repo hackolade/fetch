@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added `hckFetchAzureCoreHttpClient()`, an HTTP client for the newer Azure SDKs, those built on `@azure/core-rest-pipeline`, such as Cosmos DB 4 and Entra ID sign-in; `@azure/core-rest-pipeline` is an optional peer dependency, used for types only
 
+### Fixed
+
+- `hckFetchAzureStorageHttpClient()` also names the request in the error when the connection is lost while a text response, such as a listing, is read
+
 ## [1.5.0] - 2026-12-18
 
 ### Added

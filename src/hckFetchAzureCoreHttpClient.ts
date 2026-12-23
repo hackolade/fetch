@@ -1,6 +1,6 @@
 import type { HttpClient, HttpHeaders, PipelineRequest, PipelineResponse } from '@azure/core-rest-pipeline';
 
-import { fetchForAzureSdk } from './fetchForAzureSdk.js';
+import { fetchForAzureSdk, readTextForAzureSdk } from './fetchForAzureSdk.js';
 
 /**
  * The Azure SDKs built on @azure/core-rest-pipeline accept a custom HTTP client through their `httpClient` option.
@@ -21,7 +21,7 @@ export function hckFetchAzureCoreHttpClient(): HttpClient {
         request,
         status: response.status,
         headers: toHttpHeaders(response.headers),
-        bodyAsText: await response.text(),
+        bodyAsText: await readTextForAzureSdk({ url: request.url, response }),
       };
     },
   };

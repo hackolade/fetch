@@ -2,6 +2,7 @@ const assert = require('node:assert');
 const { createServer } = require('node:http');
 const { after, before, beforeEach, describe, it, mock } = require('node:test');
 
+const { createHttpHeaders, createPipelineFromOptions, createPipelineRequest } = require('@azure/core-rest-pipeline');
 const { CosmosClient } = require('@azure/cosmos');
 
 const { hckFetchAzureCoreHttpClient } = require('../dist/cjs/index.js');
@@ -123,6 +124,44 @@ describe('hckFetchAzureCoreHttpClient', () => {
       code: 'ERR_CERT_AUTHORITY_INVALID',
     });
     assert.equal(fetchMock.mock.callCount(), 1);
+  });
+
+  it('names the request when the connection is lost while the body is read', async () => {
+    const body = new ReadableStream({
+      start: controller => controller.error(new Error('net::ERR_INCOMPLETE_CHUNKED_ENCODING')),
+    });
+    fetchMock.mock.mockImplementationOnce(() => Promise.resolve(new Response(body)));
+
+    await assert.rejects(createClient().databases.readAll().fetchAll(), {
+      name: 'RestError',
+      message: `request to ${endpoint} failed, reason: net::ERR_INCOMPLETE_CHUNKED_ENCODING`,
+      code: 'ERR_INCOMPLETE_CHUNKED_ENCODING',
+    });
+  });
+
+  // Entra ID sign-in sends its requests through this pipeline; Cosmos DB with an account key does not
+  it('lets the SDK pipeline send a form again after the delay that the server asks for', async () => {
+    const answers = [
+      { status: 429, headers: { 'retry-after-ms': '1' }, body: {} },
+      { body: { access_token: 'token' } },
+    ];
+    handler = (_request, response) => sendJson(response, answers[received.length - 1]);
+
+    const { status, bodyAsText } = await createPipelineFromOptions({}).sendRequest(
+      hckFetchAzureCoreHttpClient(),
+      createPipelineRequest({
+        url: `${endpoint}token`,
+        method: 'POST',
+        headers: createHttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' }),
+        body: 'grant_type=password',
+      }),
+    );
+
+    assert.deepEqual({ status, body: JSON.parse(bodyAsText) }, { status: 200, body: { access_token: 'token' } });
+    assert.deepEqual(
+      received.map(({ headers, body }) => `${headers['content-type']} ${body}`),
+      Array(2).fill('application/x-www-form-urlencoded grant_type=password'),
+    );
   });
 
   describe('stops the request and its connection', () => {

@@ -2,7 +2,7 @@ import type { ReadableStream } from 'node:stream/web';
 
 import type { HttpHeaders, HttpOperationResponse, IHttpClient, WebResource } from '@azure/storage-blob';
 
-import { fetchForAzureSdk } from './fetchForAzureSdk.js';
+import { fetchForAzureSdk, readTextForAzureSdk } from './fetchForAzureSdk.js';
 
 /**
  * The Azure Blob Storage and Data Lake SDKs accept a custom HTTP client through their `httpClient` option.
@@ -33,7 +33,12 @@ export function hckFetchAzureStorageHttpClient(): IHttpClient {
           };
         }
 
-        return { request, status: response.status, headers, bodyAsText: await response.text() };
+        return {
+          request,
+          status: response.status,
+          headers,
+          bodyAsText: await readTextForAzureSdk({ url: request.url, response }),
+        };
       },
     };
   }

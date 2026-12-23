@@ -1,9 +1,18 @@
 import { hckFetch } from './hckFetch.js';
 
-export async function fetchForAzureSdk({ url, ...init }: { url: string } & RequestInit): Promise<Response> {
+export function fetchForAzureSdk({ url, ...init }: { url: string } & RequestInit): Promise<Response> {
+  // Chromium's HTTP cache would otherwise answer a listing from an earlier one
+  return nameRequestInNetworkError({ url, operation: hckFetch(url, { ...init, cache: 'no-store' }) });
+}
+
+// The connection can also fail after the response has started, while its body is read
+export function readTextForAzureSdk({ url, response }: { url: string; response: Response }): Promise<string> {
+  return nameRequestInNetworkError({ url, operation: response.text() });
+}
+
+async function nameRequestInNetworkError<T>({ url, operation }: { url: string; operation: Promise<T> }): Promise<T> {
   try {
-    // Chromium's HTTP cache would otherwise answer a listing from an earlier one
-    return await hckFetch(url, { ...init, cache: 'no-store' });
+    return await operation;
   } catch (error) {
     // net.fetch names only the failure, not the request; the code is not one the SDK retries on
     if (error instanceof Error && error.message.startsWith('net::')) {
