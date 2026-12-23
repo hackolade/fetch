@@ -87,6 +87,14 @@ describe('hckFetchAzureStorageHttpClient', () => {
     assert.equal(fetchMock.mock.calls[0].arguments[1].cache, 'no-store');
   });
 
+  it('sends no cookies', async () => {
+    handler = (_request, response) => sendBlob(response);
+
+    await getBlobClient().download();
+
+    assert.equal(fetchMock.mock.calls[0].arguments[1].credentials, 'omit');
+  });
+
   it('reads a listing from the text body', async () => {
     handler = (_request, response) => {
       response.writeHead(200, { 'content-type': 'application/xml' });
@@ -129,6 +137,19 @@ describe('hckFetchAzureStorageHttpClient', () => {
       message:
         /^request to http:\/\/127\.0\.0\.1:\d+\/account\/models\/model\.json failed, reason: net::ERR_TUNNEL_CONNECTION_FAILED$/,
       code: 'ERR_TUNNEL_CONNECTION_FAILED',
+    });
+  });
+
+  it('names the request when the connection is lost while a listing is read', async () => {
+    const body = new ReadableStream({
+      start: controller => controller.error(new Error('net::ERR_INCOMPLETE_CHUNKED_ENCODING')),
+    });
+    fetchMock.mock.mockImplementationOnce(() => Promise.resolve(new Response(body)));
+
+    await assert.rejects(blobService.getContainerClient('models').listBlobsByHierarchy('/').byPage().next(), {
+      name: 'RestError',
+      message: /^request to http:.*\/account\/models\?.* failed, reason: net::ERR_INCOMPLETE_CHUNKED_ENCODING$/,
+      code: 'ERR_INCOMPLETE_CHUNKED_ENCODING',
     });
   });
 

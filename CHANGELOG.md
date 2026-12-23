@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - Unreleased
+
+### Added
+
+- Added `hckFetchAzureCoreHttpClient()`, an HTTP client for the newer Azure SDKs, those built on `@azure/core-rest-pipeline`, such as Cosmos DB 4 and Entra ID sign-in; `@azure/core-rest-pipeline` is an optional peer dependency, used for types only
+
+### Fixed
+
+- `hckFetchAzureStorageHttpClient()` also names the request in the error when the connection is lost while a text response, such as a listing, is read
+- `hckFetchAzureStorageHttpClient()` no longer keeps the cookies of a response to send them with the next requests
+
 ## [1.5.0] - 2026-12-18
 
 ### Added

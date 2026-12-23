@@ -1,6 +1,6 @@
 {
   "name": "@hackolade/fetch",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "A HTTP client that works in the browser and in Electron",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
@@ -70,6 +70,8 @@
     "**/*": "prettier --write --ignore-unknown"
   },
   "devDependencies": {
+    "@azure/core-rest-pipeline": "1.25.1",
+    "@azure/cosmos": "4.10.4",
     "@azure/storage-blob": "12.34.0",
     "cross-env": "7.0.3",
     "debug": "4.3.7",
@@ -88,9 +90,13 @@
     "@smithy/types": "3.6.0"
   },
   "peerDependencies": {
+    "@azure/core-rest-pipeline": "^1.19.1",
     "@azure/storage-blob": "^12.34.0"
   },
   "peerDependenciesMeta": {
+    "@azure/core-rest-pipeline": {
+      "optional": true
+    },
     "@azure/storage-blob": {
       "optional": true
     }

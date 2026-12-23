@@ -20,6 +20,7 @@ This library returns the proper implementation of *fetch()* depending on the run
 This library also provides extensions to modular SDK's that allow setting a custom HTTP client:
 
 - it provides a custom `HttpHandler` for the aws-sdk (see example [here](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/node-registering-certs.html))
+- it provides a custom `HttpClient` for the newer Azure SDKs, those built on `@azure/core-rest-pipeline`, with `hckFetchAzureCoreHttpClient()`, to pass as their `httpClient` option; it covers what the Cosmos DB SDK (version 4) and Entra ID sign-in with a username and password (`@azure/identity`) need: text requests and responses only, and the `timeout` of a request is ignored
 - it provides a custom `IHttpClient` for the Azure Blob Storage and Data Lake SDKs with `hckFetchAzureStorageHttpClient()`, to pass as their `httpClient` option (not available in the browser)
 - it provides `nodeFetchOverHckFetch()`, a node-fetch–compatible `hckFetch()` whose response body is a Node stream, for HTTP clients built on node-fetch such as gaxios and teeny-request, used by the Google Cloud Storage SDK (not available in the browser)
 
