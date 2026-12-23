@@ -41,6 +41,8 @@ COPY ./package.json ./package-lock.json /src/hck/
 RUN --mount=type=cache,id=npm-cache,target=/root/.npm <<EOF
     mkdir node_modules
     npm ci --no-audit --no-fund --no-progress
+    # Since version 42, Electron no longer downloads its program during npm ci
+    npx install-electron
 EOF
 COPY ./ /src/hck/
 RUN <<EOF
