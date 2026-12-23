@@ -1,6 +1,6 @@
 import type { HttpClient, HttpHeaders, PipelineRequest, PipelineResponse } from '@azure/core-rest-pipeline';
 
-import { fetchForAzureSdk, readTextForAzureSdk } from './fetchForAzureSdk.js';
+import { createRestError, fetchForAzureSdk, readTextForAzureSdk } from './fetchForAzureSdk.js';
 
 /**
  * The Azure SDKs built on @azure/core-rest-pipeline accept a custom HTTP client through their `httpClient` option.
@@ -17,12 +17,21 @@ export function hckFetchAzureCoreHttpClient(): HttpClient {
         signal: request.abortSignal as AbortSignal,
       });
 
-      return {
-        request,
-        status: response.status,
-        headers: toHttpHeaders(response.headers),
-        bodyAsText: await readTextForAzureSdk({ url: request.url, response }),
-      };
+      const { status } = response;
+      const headers = toHttpHeaders(response.headers);
+      const bodyAsText = await readTextForAzureSdk({ url: request.url, response });
+
+      // Such as the block page of a company proxy, which the SDKs would fail to parse as JSON
+      if (headers.get('content-type')?.startsWith('text/html')) {
+        throw createRestError({
+          url: request.url,
+          reason: `the server or a proxy answered with a web page (status ${status})`,
+          // The SDK pipeline reads it to decide on a retry; without the request, whose credentials could end up in logs
+          response: { status, headers },
+        });
+      }
+
+      return { request, status, headers, bodyAsText };
     },
   };
 }

@@ -1,6 +1,7 @@
 const assert = require('node:assert');
 const { createServer } = require('node:http');
 const { after, before, beforeEach, describe, it, mock } = require('node:test');
+const { inspect } = require('node:util');
 
 const { createHttpHeaders, createPipelineFromOptions, createPipelineRequest } = require('@azure/core-rest-pipeline');
 const { CosmosClient } = require('@azure/cosmos');
@@ -43,6 +44,11 @@ describe('hckFetchAzureCoreHttpClient', () => {
   const sendJson = (response, { status = 200, headers = {}, body }) => {
     response.writeHead(status, { 'content-type': 'application/json', ...headers });
     response.end(JSON.stringify(body));
+  };
+
+  const sendWebPage = (response, { status }) => {
+    response.writeHead(status, { 'content-type': 'text/html; charset=utf-8' });
+    response.end('<html><body>Access denied</body></html>');
   };
 
   const getFetchCalls = path => fetchMock.mock.calls.filter(call => call.arguments[0] === `${endpoint}${path}`);
@@ -145,6 +151,36 @@ describe('hckFetchAzureCoreHttpClient', () => {
       message: `request to ${endpoint} failed, reason: net::ERR_INCOMPLETE_CHUNKED_ENCODING`,
       code: 'ERR_INCOMPLETE_CHUNKED_ENCODING',
     });
+  });
+
+  [200, 403].forEach(status => {
+    it(`names the request and the status when a proxy answers ${status} with a web page`, async () => {
+      handler = (_request, response) => sendWebPage(response, { status });
+
+      await assert.rejects(createClient().databases.readAll().fetchAll(), error => {
+        assert.equal(error.name, 'RestError');
+        assert.equal(
+          error.message,
+          `request to ${endpoint}dbs failed, reason: the server or a proxy answered with a web page (status ${status})`,
+        );
+        assert.doesNotMatch(inspect(error, { depth: null }), /type%3Dmaster/);
+        return true;
+      });
+      assert.equal(received.length, 1);
+    });
+  });
+
+  it('lets the SDK pipeline send a request again when the server is unavailable and answers with a web page', async () => {
+    handler = (_request, response) =>
+      received.length === 1 ? sendWebPage(response, { status: 503 }) : sendJson(response, { body: {} });
+
+    const { status } = await createPipelineFromOptions({ retryOptions: { retryDelayInMs: 1 } }).sendRequest(
+      hckFetchAzureCoreHttpClient(),
+      createPipelineRequest({ url: `${endpoint}token`, allowInsecureConnection: true }),
+    );
+
+    assert.equal(status, 200);
+    assert.equal(received.length, 2);
   });
 
   // Entra ID sign-in sends its requests through this pipeline; Cosmos DB with an account key does not

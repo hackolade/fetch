@@ -1,3 +1,5 @@
+import type { PipelineResponse } from '@azure/core-rest-pipeline';
+
 import { hckFetch } from './hckFetch.js';
 
 export function fetchForAzureSdk({ url, ...init }: { url: string } & RequestInit): Promise<Response> {
@@ -24,19 +26,28 @@ async function nameRequestInNetworkError<T>({ url, operation }: { url: string; o
   } catch (error) {
     // net.fetch names only the failure, not the request; the code is not one the SDK retries on
     if (error instanceof Error && error.message.startsWith('net::')) {
-      throw createRestError({ url, reason: error.message });
+      throw createRestError({ url, reason: error.message, code: error.message.replace('net::', '') });
     }
     throw error;
   }
 }
 
 // The SDK's isRestError() accepts any error named RestError, which keeps the SDK out of this library's bundles
-function createRestError({ url, reason }: { url: string; reason: string }): Error {
+export function createRestError({
+  url,
+  reason,
+  ...properties
+}: {
+  url: string;
+  reason: string;
+  code?: string;
+  response?: Pick<PipelineResponse, 'status' | 'headers'>;
+}): Error {
   const safeUrl = new URL(url);
   // a SAS token would otherwise end up in error dialogs and logs
   if (safeUrl.searchParams.has('sig')) {
     safeUrl.searchParams.set('sig', 'REDACTED');
   }
   const error = new Error(`request to ${safeUrl.href} failed, reason: ${reason}`);
-  return Object.assign(error, { name: 'RestError', code: reason.replace('net::', '') });
+  return Object.assign(error, { name: 'RestError', ...properties });
 }
